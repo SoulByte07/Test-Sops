@@ -12,6 +12,7 @@ ENV_FILE="$PROJECT_DIR/.env.local"
 ENCRYPTED_FILE="$PROJECT_DIR/.env.sops"
 AGE_KEY_DIR="${HOME}/.ssh/sops"
 AGE_KEY_FILE="${AGE_KEY_DIR}/soul.pub"
+export SOPS_AGE_KEY_FILE="$AGE_KEY_FILE"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
