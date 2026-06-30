@@ -152,10 +152,24 @@ creation_rules:
 SOPSYAML
         log_info "Created $SOPS_CONFIG"
     else
-        if grep -qF "$pubkey" "$SOPS_CONFIG" 2>/dev/null; then
+        local existing_keys
+        existing_keys="$(grep -oP '^\s+age:\s*\K.*' "$SOPS_CONFIG" || true)"
+        existing_keys="$(echo "$existing_keys" | xargs)"
+
+        if echo "$existing_keys" | tr ',' '\n' | xargs | grep -qF "$pubkey"; then
             log_info "Public key already in $SOPS_CONFIG"
         else
-            sed -i "/^    age:/ s/\$/,$pubkey/" "$SOPS_CONFIG"
+            if [[ -z "$existing_keys" || "$existing_keys" == "age1..." ]]; then
+                local merged="$pubkey"
+            else
+                local merged="${existing_keys},${pubkey}"
+            fi
+
+            cat > "$SOPS_CONFIG" <<SOPSYAML
+creation_rules:
+  - path_regex: \.env\.sops\$
+    age: $merged
+SOPSYAML
             log_info "Added public key to $SOPS_CONFIG"
         fi
     fi
