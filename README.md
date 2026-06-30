@@ -89,8 +89,8 @@ git commit -m "update secrets"
 | `.env.sops` | ✅ | Encrypted secrets — push to git |
 | `.sops.yaml` | ✅ | SOPS config with team public keys |
 | `sops-helper.sh` | ✅ | TUI helper script |
-| `~/.ssh/sops/soul` | ❌ never | Your private age key |
-| `~/.ssh/sops/soul.pub` | ❌ never | Your public age key |
+| `~/.ssh/sops/<your-name>` | ❌ never | Your private age key (file name set in script) |
+| `~/.ssh/sops/<your-name>.pub` | ❌ never | Your public age key |
 
 ---
 
@@ -111,10 +111,13 @@ creation_rules:
 
 ### New member setup
 
+1. Set your own key name in `sops-helper.sh` (change `soul` to your name)
+2. Run **Keygen** to generate your key and add it to `.sops.yaml`
+
 ```bash
 git clone https://github.com/SoulByte07/Test-Sops.git
-# Place your private key at ~/.ssh/sops/soul
-./sops-helper.sh → Keygen     # adds your public key
+# Edit AGE_KEY_FILE in sops-helper.sh to your name first
+./sops-helper.sh → Keygen     # generates key + adds to .sops.yaml
 git add .sops.yaml && git commit
 ./sops-helper.sh → Decrypt    # restores .env.local
 ```
@@ -123,6 +126,6 @@ git add .sops.yaml && git commit
 
 ## Notes
 
-- The private key file name defaults to `soul`. Change it via the `AGE_KEY_FILE` variable in `sops-helper.sh` if you manage multiple projects
+- Each team member should change `AGE_KEY_FILE` in `sops-helper.sh` from `soul` to their own name (e.g. `alice`). This keeps keys organized and avoids conflicts
 - The script auto-detects your OS and suggests the correct install command
 - `.env.local` is gitignored by convention — add it to your `.gitignore` if not already present
