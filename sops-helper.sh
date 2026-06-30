@@ -200,6 +200,10 @@ cmd_encrypt() {
         log_error "$ENV_FILE not found"
         return 1
     fi
+    if grep -qF "age1..." "$SOPS_CONFIG" 2>/dev/null; then
+        log_error ".sops.yaml has placeholder key. Run Keygen first"
+        return 1
+    fi
 
     if [[ -f "$ENCRYPTED_FILE" ]]; then
         log_warn "$ENCRYPTED_FILE already exists"
@@ -210,8 +214,13 @@ cmd_encrypt() {
         fi
     fi
 
-    sops encrypt "$ENV_FILE" > "$ENCRYPTED_FILE"
-    log_info "Encrypted: $ENV_FILE → $ENCRYPTED_FILE"
+    if sops encrypt "$ENV_FILE" > "$ENCRYPTED_FILE"; then
+        log_info "Encrypted: $ENV_FILE → $ENCRYPTED_FILE"
+    else
+        rm -f "$ENCRYPTED_FILE"
+        log_error "Encryption failed"
+        return 1
+    fi
 }
 
 cmd_decrypt() {
@@ -225,6 +234,10 @@ cmd_decrypt() {
         log_error "$ENCRYPTED_FILE not found"
         return 1
     fi
+    if grep -qF "age1..." "$SOPS_CONFIG" 2>/dev/null; then
+        log_error ".sops.yaml has placeholder key. Run Keygen first"
+        return 1
+    fi
 
     if [[ -f "$ENV_FILE" ]]; then
         log_warn "$ENV_FILE already exists"
@@ -235,8 +248,13 @@ cmd_decrypt() {
         fi
     fi
 
-    sops decrypt "$ENCRYPTED_FILE" > "$ENV_FILE"
-    log_info "Decrypted: $ENCRYPTED_FILE → $ENV_FILE"
+    if sops decrypt "$ENCRYPTED_FILE" > "$ENV_FILE"; then
+        log_info "Decrypted: $ENCRYPTED_FILE → $ENV_FILE"
+    else
+        rm -f "$ENV_FILE"
+        log_error "Decryption failed"
+        return 1
+    fi
 }
 
 show_pubkey() {
