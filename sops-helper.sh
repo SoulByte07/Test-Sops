@@ -14,12 +14,12 @@ AGE_KEY_DIR="${HOME}/.ssh/sops" #TODO: Change this to a more unique name if you 
 AGE_KEY_FILE="${AGE_KEY_DIR}/soul" #TODO: Change this to a more unique name if you want to manage multiple keys
 export SOPS_AGE_KEY_FILE="$AGE_KEY_FILE"
 
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-CYAN='\033[0;36m'
-BOLD='\033[1m'
-NC='\033[0m'
+RED=$'\033[38;2;243;139;168m'
+GREEN=$'\033[38;2;166;227;161m'
+YELLOW=$'\033[38;2;249;226;175m'
+CYAN=$'\033[38;2;203;166;247m'
+BOLD=$'\033[1m'
+NC=$'\033[0m'
 
 log_info()  { echo -e "${GREEN}[✓]${NC} $1"; }
 log_warn()  { echo -e "${YELLOW}[!]${NC} $1"; }
@@ -217,17 +217,18 @@ main() {
     local choice
     choice=$(
         printf "%s\n" \
-            "󰌾  Encrypt" \
-            "󰿆  Decrypt" \
-            "!  Keygen" \
-            "  Show Key" \
-            "󰍃  Quit" \
-            | fzf --prompt="Select > " \
+            "${GREEN}󰌾  Encrypt${NC}" \
+            "${YELLOW}󰿆  Decrypt${NC}" \
+            "${CYAN}!  Keygen${NC}" \
+            "${CYAN}  Show Key${NC}" \
+            "${RED}󰍃  Quit${NC}" \
+            | fzf --ansi \
+                --prompt="Select ❯ " \
                 --reverse \
                 --border \
                 --info=inline \
                 --header='╔══════════════════════════════════════════╗
-║         🔐  SOPS Secret Manager          ║
+║         󰌾  SOPS Secret Manager           ║
 ╚══════════════════════════════════════════╝'
     ) || true
 
