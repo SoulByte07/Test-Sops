@@ -1,5 +1,6 @@
 #!/bin/bash
-set -euo pipefail
+set -euo
+if [[ "${BASH_VERSINFO:-0}" -ge 4 ]]; then set -o pipefail; fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ "$(basename "$SCRIPT_DIR")" == "bin" ]]; then
@@ -25,6 +26,21 @@ log_info()  { echo -e "${GREEN}[✓]${NC} $1"; }
 log_warn()  { echo -e "${YELLOW}[!]${NC} $1"; }
 log_error() { echo -e "${RED}[✗]${NC} $1"; }
 
+install_hint() {
+    local pkg="$1"
+    case "$(uname -s)" in
+        Darwin)  echo "Install: brew install $pkg" ;;
+        Linux)
+            if   command -v apt &>/dev/null;        then echo "Install: sudo apt install $pkg"
+            elif command -v pacman &>/dev/null;      then echo "Install: sudo pacman -S $pkg"
+            elif command -v dnf &>/dev/null;         then echo "Install: sudo dnf install $pkg"
+            else                                          echo "Install '$pkg' using your package manager"
+            fi
+            ;;
+        *) echo "Install '$pkg' using your package manager" ;;
+    esac
+}
+
 print_banner() {
     echo ""
     echo -e "${CYAN}╔══════════════════════════════════════════╗${NC}"
@@ -40,7 +56,7 @@ cmd_encrypt() {
     print_banner
 
     if ! command -v sops &>/dev/null; then
-        log_error "sops not found. Install: sudo pacman -S sops"
+        log_error "sops not found. $(install_hint sops)"
         return 1
     fi
     if [[ ! -f "$SOPS_CONFIG" ]]; then
@@ -78,7 +94,7 @@ cmd_decrypt() {
     print_banner
 
     if ! command -v sops &>/dev/null; then
-        log_error "sops not found. Install: sudo pacman -S sops"
+        log_error "sops not found. $(install_hint sops)"
         return 1
     fi
     if [[ ! -f "$ENCRYPTED_FILE" ]]; then
@@ -112,7 +128,7 @@ cmd_keygen() {
     print_banner
 
     if ! command -v age-keygen &>/dev/null; then
-        log_error "age-keygen not found. Install: sudo pacman -S age"
+        log_error "age-keygen not found. $(install_hint age)"
         return 1
     fi
 
@@ -139,7 +155,7 @@ cmd_keygen() {
     fi
 
     local pubkey
-    pubkey="$(grep -oP '# public key: \K.*' "$AGE_KEY_FILE" || true)"
+    pubkey="$(grep '# public key:' "$AGE_KEY_FILE" | sed 's/.*# public key: //' || true)"
     if [[ -z "$pubkey" ]]; then
         log_error "Could not extract public key"
         return 1
@@ -154,7 +170,7 @@ SOPSYAML
         log_info "Created $SOPS_CONFIG"
     else
         local existing_keys
-        existing_keys="$(grep -oP '^\s+age:\s*\K.*' "$SOPS_CONFIG" || true)"
+        existing_keys="$(grep 'age:' "$SOPS_CONFIG" | sed 's/.*age: *//' || true)"
         existing_keys="$(echo "$existing_keys" | xargs)"
 
         if echo "$existing_keys" | tr ',' '\n' | xargs | grep -qF "$pubkey"; then
@@ -190,7 +206,7 @@ show_pubkey() {
     fi
 
     local pubkey
-    pubkey="$(grep -oP '# public key: \K.*' "$AGE_KEY_FILE" || true)"
+    pubkey="$(grep '# public key:' "$AGE_KEY_FILE" | sed 's/.*# public key: //' || true)"
     if [[ -z "$pubkey" ]]; then
         log_error "No public key found in $AGE_KEY_FILE"
         return 1
@@ -208,7 +224,7 @@ show_pubkey() {
 # ──────────────────────────────────────
 main() {
     if ! command -v fzf &>/dev/null; then
-        echo "fzf not found. Install: sudo pacman -S fzf"
+        log_error "fzf not found. $(install_hint fzf)"
         exit 1
     fi
 
