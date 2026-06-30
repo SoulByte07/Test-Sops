@@ -10,8 +10,8 @@ fi
 SOPS_CONFIG="$PROJECT_DIR/.sops.yaml"
 ENV_FILE="$PROJECT_DIR/.env.local"
 ENCRYPTED_FILE="$PROJECT_DIR/.env.sops"
-AGE_KEY_DIR="${HOME}/.ssh/sops"
-AGE_KEY_FILE="${AGE_KEY_DIR}/soul"
+AGE_KEY_DIR="${HOME}/.ssh/sops" #TODO: Change this to a more unique name if you want to manage multiple keys
+AGE_KEY_FILE="${AGE_KEY_DIR}/soul" #TODO: Change this to a more unique name if you want to manage multiple keys
 export SOPS_AGE_KEY_FILE="$AGE_KEY_FILE"
 
 RED='\033[0;31m'
@@ -28,7 +28,7 @@ log_error() { echo -e "${RED}[✗]${NC} $1"; }
 print_banner() {
     echo ""
     echo -e "${CYAN}╔══════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║         🔐  SOPS Secret Manager         ║${NC}"
+    echo -e "${CYAN}║         󰌾  SOPS Secret Manager           ║${NC}"
     echo -e "${CYAN}╚══════════════════════════════════════════╝${NC}"
     echo ""
 }
@@ -217,17 +217,17 @@ main() {
     local choice
     choice=$(
         printf "%s\n" \
-            "🔒  Encrypt" \
-            "🔓  Decrypt" \
-            "🔑  Keygen" \
-            "📋  Show Key" \
-            "❌  Quit" \
+            "󰌾  Encrypt" \
+            "󰿆  Decrypt" \
+            "!  Keygen" \
+            "  Show Key" \
+            "󰍃  Quit" \
             | fzf --prompt="Select > " \
                 --reverse \
                 --border \
                 --info=inline \
                 --header='╔══════════════════════════════════════════╗
-║         🔐  SOPS Secret Manager         ║
+║         🔐  SOPS Secret Manager          ║
 ╚══════════════════════════════════════════╝'
     ) || true
 
