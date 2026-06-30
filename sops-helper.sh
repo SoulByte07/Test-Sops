@@ -11,7 +11,7 @@ SOPS_CONFIG="$PROJECT_DIR/.sops.yaml"
 ENV_FILE="$PROJECT_DIR/.env.local"
 ENCRYPTED_FILE="$PROJECT_DIR/.env.sops"
 AGE_KEY_DIR="${HOME}/.ssh/sops"
-AGE_KEY_FILE="${AGE_KEY_DIR}/soul.pub"
+AGE_KEY_FILE="${AGE_KEY_DIR}/soul"
 export SOPS_AGE_KEY_FILE="$AGE_KEY_FILE"
 
 RED='\033[0;31m'
