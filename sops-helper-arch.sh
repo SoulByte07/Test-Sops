@@ -208,7 +208,7 @@ show_pubkey() {
 # ──────────────────────────────────────
 main() {
     if ! command -v fzf &>/dev/null; then
-        echo "fzf not found. Install: sudo pacman -S fzf"
+        log_error "fzf not found. Install: sudo pacman -S fzf"
         exit 1
     fi
 
