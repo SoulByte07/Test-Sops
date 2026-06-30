@@ -1,7 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ "$(basename "$SCRIPT_DIR")" == "bin" ]]; then
+    PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+else
+    PROJECT_DIR="$SCRIPT_DIR"
+fi
 SOPS_CONFIG="$PROJECT_DIR/.sops.yaml"
 ENV_FILE="$PROJECT_DIR/.env.local"
 ENCRYPTED_FILE="$PROJECT_DIR/.env.sops"
