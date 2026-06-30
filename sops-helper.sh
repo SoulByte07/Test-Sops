@@ -152,7 +152,7 @@ cmd_keygen() {
     if [[ ! -f "$SOPS_CONFIG" ]]; then
         cat > "$SOPS_CONFIG" <<SOPSYAML
 creation_rules:
-  - path_regex: \.env\.sops\$
+  - path_regex: \.env\.(local|sops)\$
     age: $pubkey
 SOPSYAML
         log_info "Created $SOPS_CONFIG"
@@ -172,7 +172,7 @@ SOPSYAML
 
             cat > "$SOPS_CONFIG" <<SOPSYAML
 creation_rules:
-  - path_regex: \.env\.sops\$
+  - path_regex: \.env\.(local|sops)\$
     age: $merged
 SOPSYAML
             log_info "Added public key to $SOPS_CONFIG"
